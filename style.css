@@ -1,0 +1,743 @@
+/* =========================================
+   ShipLog CSS（整理版 / 重なり解消 & bolt寄せ）
+   ========================================= */
+
+/* ① 全体の基本 */
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body{
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans JP", sans-serif;
+
+  /* 背景写真 */
+  background-image: url(image.img/sea.jpg);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+
+  position: relative;
+}
+
+/* 写真の上に暗いフィルター＋うっすらグラデ（bolt寄せの核） */
+body::before{
+  content:"";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 520px at 50% -120px, rgba(255,255,255,.12), transparent 60%),
+    radial-gradient(700px 520px at -120px 40%, rgba(34,211,238,.10), transparent 60%),
+    radial-gradient(780px 620px at 110% 90%, rgba(99,102,241,.10), transparent 65%),
+    linear-gradient(180deg, rgba(3,6,15,.45), rgba(3,6,15,.72));
+}
+
+/* 全コンテンツをオーバーレイより前面に */
+body > *{
+  position: relative;
+  z-index: 1;
+}
+
+/* ② アプリ全体（枠は消す・幅だけ整える） */
+.app{
+  max-width: 1200px;
+  margin: 32px auto;
+  padding: 0 16px;
+}
+
+/* ③ ヘッダー */
+.app-header{
+  position: relative;
+  min-height: 140px; /* ロゴを中央に置くための高さ */
+}
+
+/* ロゴ（中央配置。ただし absolute の top/left を安定化） */
+.shiplog{
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+
+  width: 520px;
+  max-width: 70%;
+  height: auto;
+  display: block;
+
+  z-index: 1;
+}
+
+/* 「＋ 船宿情報を登録」：右上固定リンク（HTMLは .header-link-fixed を推奨） */
+.header-link-fixed{
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 9999;
+
+  background: none;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+
+  padding: 0;
+  color: rgba(255,255,255,.92);
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.header-link-fixed:hover{ opacity: .85; }
+
+/* ④ セクション余白（ロゴ分、リストを下げる） */
+section{ margin-top: 24px; }
+
+.list-section{
+  margin-top: 40px;
+  padding-top: 80px;  /* ロゴに被らないように */
+}
+
+/* ⑤ 船宿リスト：gridで並べる（重なり対策の本命） */
+#ship-list{
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1100px){
+  #ship-list{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 820px){
+  #ship-list{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px){
+  #ship-list{ grid-template-columns: 1fr; }
+}
+
+/* ⑥ 船宿カード（ダークガラス） */
+.ship-card{
+  /* 重なり原因になりがちな absolute/float を潰す（保険） */
+  position: relative;
+
+  background: rgba(10, 16, 30, .42);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 18px;
+  box-shadow: 0 18px 60px rgba(0,0,0,.35);
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  padding: 18px 18px 16px;
+  margin: 0; /* gridなので margin-bottom 不要 */
+
+  color: rgba(255,255,255,.88);
+  transition: transform .15s ease, background-color .15s ease, border-color .15s ease;
+}
+.ship-card:hover{
+  transform: translateY(-2px);
+  background: rgba(10, 16, 30, .50);
+  border-color: rgba(255,255,255,.22);
+}
+
+/* 船宿名 */
+.ship-card-name{
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  margin: 0 0 6px;
+  color: rgba(255,255,255,.92);
+}
+
+/* メタ情報 */
+.ship-card-meta{
+  margin: 0 0 10px;
+  color: rgba(255,255,255,.70);
+  font-size: 14px;
+}
+
+/* カードヘッダー（船宿名 + 口コミボタン等） */
+.ship-card-header{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ship-card-review-btn{
+  margin-left: auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.18);
+  color: rgba(255,255,255,.90);
+  font-weight: 800;
+  font-size: 12px;
+  text-decoration: none;
+}
+.ship-card-review-btn:hover{
+  background: rgba(255,255,255,0.26);
+}
+
+/* ⑦ ボタン類（統一） */
+button, .btn, a.btn{
+  border: 1px solid rgba(255,255,255,.16);
+  background: rgba(255,255,255,.08);
+  color: rgba(255,255,255,.86);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .12s ease, background-color .12s ease, border-color .12s ease;
+}
+button:hover, .btn:hover, a.btn:hover{
+  background: rgba(255,255,255,.12);
+  border-color: rgba(255,255,255,.24);
+  transform: translateY(-1px);
+}
+
+/* 詳細ボタン（見た目をボタンにする） */
+.ship-card-toggle{
+  display: inline-flex;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 999px;
+}
+
+/* 詳細開いた中身 */
+.ship-card-detail{
+  display: none; /* JSで開く前提 */
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.14);
+  font-size: 13px;
+  line-height: 1.7;
+  color: rgba(255,255,255,.74);
+}
+
+/* 口コミボタン群 */
+.review-links{
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.review-btn{
+  display: inline-block;
+  padding: 10px 14px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: 800;
+  border: 1px solid rgba(255,255,255,0.22);
+  background: rgba(255,255,255,0.12);
+  color: rgba(255,255,255,.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.review-btn:hover{ background: rgba(255,255,255,0.20); }
+
+.review-actions{
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.btn-mini{
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.22);
+  background: rgba(255,255,255,0.12);
+  color: rgba(255,255,255,.92);
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  line-height: 1;
+}
+.btn-mini:hover{ background: rgba(255,255,255,0.20); }
+
+.btn-danger{
+  border-color: rgba(255,80,80,0.45);
+  background: rgba(255,80,80,0.14);
+}
+.btn-danger:hover{ background: rgba(255,80,80,0.22); }
+
+/* ⑧ フォーム（今は“最低限”残す：壊れない程度） */
+.form-section{
+  background: rgba(10, 16, 30, .38);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 18px;
+  box-shadow: 0 18px 60px rgba(0,0,0,.25);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  padding: 16px 20px;
+  color: rgba(255,255,255,.88);
+}
+
+.form-section > h2,
+.list-section > h2{
+  margin-top: 0;
+  font-size: 18px;
+  color: rgba(255,255,255,.90);
+}
+
+.form-row{
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 10px;
+}
+
+.form-row.two-col{
+  flex-direction: row;
+  gap: 16px;
+}
+.form-row.two-col > div{ flex: 1; }
+
+.form-row label{
+  font-size: 14px;
+  margin-bottom: 6px;
+  color: rgba(255,255,255,.76);
+}
+
+.form-row input,
+.form-row textarea,
+.form-row select{
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.14);
+  font-size: 14px;
+  width: 100%;
+
+  background: rgba(255,255,255,.06);
+  color: rgba(255,255,255,.90);
+  outline: none;
+}
+
+.form-row input:focus,
+.form-row textarea:focus,
+.form-row select:focus{
+  border-color: rgba(34,211,238,.45);
+  box-shadow: 0 0 0 4px rgba(34,211,238,.12);
+}
+
+#memo{ min-height: 90px; }
+
+/* 保存ボタンの位置 */
+.form-actions{ text-align: right; }
+
+/* selectの矢印（CSSだけ） */
+.form-row select{
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding-right: 34px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, rgba(34,211,238,.9) 50%),
+    linear-gradient(135deg, rgba(34,211,238,.9) 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) 50%,
+    calc(100% - 11px) 50%;
+  background-size:
+    6px 6px,
+    6px 6px;
+  background-repeat: no-repeat;
+}
+
+
+/* =========================
+   Lovable風 Topbar（ヘッダー）
+========================= */
+
+.topbar{
+  position: sticky;      /* 上に貼り付く */
+  top: 0;
+  z-index: 5000;
+
+  /* うっすら透明な黒 + ぼかし */
+  background: rgba(10, 12, 16, 0.66);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  border-bottom: 1px solid rgba(255,255,255,0.10);
+}
+
+.topbar__inner{
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px 16px;
+
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* 左：ブランド */
+.topbar__brand{
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: rgba(255,255,255,0.92);
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.topbar__logo{
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  object-fit: contain;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.10);
+}
+
+.topbar__name{
+  font-size: 18px;
+}
+
+/* 中央：ナビ */
+.topbar__nav{
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  margin-left: 12px;
+  flex: 1; /* 右ボタンを右端へ押す */
+  min-width: 0;
+}
+
+.topbar__link{
+  color: rgba(255,255,255,0.70);
+  text-decoration: none;
+  font-weight: 650;
+  font-size: 14px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  transition: background-color .12s ease, color .12s ease, transform .12s ease;
+}
+
+.topbar__link:hover{
+  color: rgba(255,255,255,0.90);
+  background: rgba(255,255,255,0.08);
+  transform: translateY(-1px);
+}
+
+.topbar__link.is-active{
+  color: rgba(255,255,255,0.92);
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.10);
+}
+
+/* 右：アクション */
+.topbar__actions{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+/* ボタン（ヘッダー専用に上書き） */
+.topbar .btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-weight: 750;
+  font-size: 14px;
+  line-height: 1;
+
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .12s ease, background-color .12s ease, border-color .12s ease, opacity .12s ease;
+}
+
+.topbar .btn--ghost{
+  color: rgba(255,255,255,0.86);
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.14);
+}
+.topbar .btn--ghost:hover{
+  background: rgba(255,255,255,0.10);
+  border-color: rgba(255,255,255,0.22);
+  transform: translateY(-1px);
+}
+
+.topbar .btn--primary{
+  color: #081018;
+  background: rgba(255,255,255,0.92);
+  border: 1px solid rgba(255,255,255,0.92);
+}
+.topbar .btn--primary:hover{
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+/* レスポンシブ：幅が狭いとナビを詰める（崩れ防止） */
+@media (max-width: 820px){
+  .topbar__nav{
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .topbar__nav::-webkit-scrollbar{ display:none; }
+  .topbar__link{ padding: 8px 8px; }
+}
+
+@media (max-width: 520px){
+  .topbar__name{ display:none; } /* ロゴだけにして省スペース */
+  .topbar .btn--ghost{ display:none; } /* Log inを隠してCTA優先 */
+}
+
+/* 1) ヘッダー背景をフル幅＆上端ぴったり */
+.topbar{
+  position: fixed;   /* stickyより確実に上部にピタ */
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+
+  margin: 0 !important;
+  border-radius: 0 !important;   /* 角丸があれば消す */
+}
+
+/* 2) 中身の並びは綺麗に。左右余白は少しだけ残す（0にしたければ消してOK） */
+.topbar__inner{
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 20px;  /* Lovableっぽい余白 */
+}
+
+/* 3) fixedヘッダー分、本文が下に潜り込まないように上に余白を作る */
+body{
+  padding-top: 64px; /* ヘッダー高さに合わせて調整（58〜72くらい） */
+}
+
+/* 4) .app に上の余白があると「上部に空白」に見えるので消す */
+.app{
+  margin-top: 0 !important;
+}
+
+.topbar{
+  background: rgba(10, 12, 16, 0.78);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+
+#ship-list{
+  align-items: start;   /* ← これが本命。stretchをやめる */
+}
+
+.ship-card-detail{
+  overflow: hidden;
+  transition: max-height .25s ease, opacity .2s ease;
+}
+
+.ship-card:has(.ship-card-detail[style*="block"]){
+  box-shadow: 0 24px 60px rgba(0,0,0,.45);
+}
+
+
+/* ヘッダー行：名前は左、ボタンは右で固定 */
+.ship-card-header{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* 船宿名：折り返さず、長ければ… */
+.ship-card-name{
+  flex: 1;                 /* 残り幅を全部使う */
+  min-width: 0;            /* これがないと…が効かないことがある */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 口コミボタン2つ：折り返さないで横並び */
+.ship-card-header .ship-card-review-btn{
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 6px 10px;       /* ちょい小さめに */
+  font-size: 12px;         /* ちょい小さめに */
+}
+
+/* ボタン2つを右にまとめる（ボタンがheaderRow直下に2つある前提） */
+.ship-card-header .ship-card-review-btn:first-of-type{
+  margin-left: auto;
+}
+
+@media (max-width: 520px){
+  .ship-card-header .ship-card-review-btn{
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+}
+
+/* ===== カードヘッダー：2段にして名前を潰さない ===== */
+.ship-card-header{
+  display: flex;
+  flex-wrap: wrap;      /* ← ここがポイント：2段にできる */
+  align-items: center;
+  gap: 10px;
+}
+
+/* 船宿名：1行目を占有して、省略しない */
+.ship-card-name{
+  flex: 1 1 100%;       /* ← 1行目を丸ごと使う */
+  margin: 0;
+  white-space: nowrap;  /* 1行で表示 */
+  overflow: hidden;
+  text-overflow: ellipsis; /* 念のため */
+}
+
+/* 口コミボタン：2行目で横並び。小さめにして収める */
+.ship-card-header .ship-card-review-btn{
+  white-space: nowrap;
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 999px;
+}
+
+/* 2つのボタンの間隔 */
+.ship-card-header .ship-card-review-btn + .ship-card-review-btn{
+  margin-left: 8px;
+}
+
+/* ===== ヘッダーを2段グリッドでピタッと揃える ===== */
+.ship-card-header{
+  display: grid;
+  grid-template-columns: 1fr auto auto; /* 名前 / 閲覧 / 投稿 */
+  grid-template-rows: auto auto;        /* 1段目：名前、2段目：ボタン */
+  column-gap: 12px;
+  row-gap: 10px;
+  align-items: center;
+}
+
+/* 船宿名：1段目にフル幅 */
+.ship-card-name{
+  grid-column: 1 / -1;
+  grid-row: 1;
+  margin: 0;
+  font-size: 26px;          /* 好みで */
+  letter-spacing: 0.02em;
+}
+
+/* 口コミボタン：2段目の右側に綺麗に並べる */
+.ship-card-header .ship-card-review-btn{
+  grid-row: 2;
+  justify-self: end;
+  align-self: center;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  white-space: nowrap;
+  padding: 8px 14px;
+  font-size: 13px;
+  line-height: 1;
+  border-radius: 999px;
+
+  /* 既存の見た目を活かしつつ、ズレの原因を消す */
+  transform: translateZ(0);
+}
+
+/* 2つのボタンの位置を固定（JSでappendした順：閲覧→投稿を想定） */
+.ship-card-header .ship-card-review-btn:nth-of-type(1){
+  grid-column: 2;
+}
+.ship-card-header .ship-card-review-btn:nth-of-type(2){
+  grid-column: 3;
+}
+
+/* ボタンをSaaSっぽく：薄い枠＋ふわっと */
+.ship-card-review-btn{
+  background: rgba(255,255,255,0.14);
+  border: 1px solid rgba(255,255,255,0.18);
+  color: rgba(255,255,255,0.90);
+  text-decoration: none;
+}
+.ship-card-review-btn:hover{
+  background: rgba(255,255,255,0.22);
+  border-color: rgba(255,255,255,0.28);
+}
+
+/* 口コミ投稿は少し強め（差別化） */
+.ship-card-review-btn--ghost{
+  background: rgba(34,211,238,0.18);
+  border-color: rgba(34,211,238,0.28);
+}
+.ship-card-review-btn--ghost:hover{
+  background: rgba(34,211,238,0.26);
+}
+
+/* ===== Header Login Button ===== */
+.header-login-btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 8px 16px;
+  border-radius: 999px;
+
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.18);
+
+  color: rgba(255,255,255,0.9);
+  font-weight: 500;
+  font-size: 14px;
+
+  text-decoration: none;   /* ← 紫リンクを殺す */
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.header-login-btn:hover{
+  background: rgba(255,255,255,0.16);
+  border-color: rgba(255,255,255,0.28);
+  color: #fff;
+}
+
+
+.hero-message{
+  margin: 40px 0 32px;
+  text-align: left; /* カードと揃えるなら left */
+}
+
+.hero-message p{
+  font-size: 22px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.8);
+  letter-spacing: 0.08em;
+}
+
+.hero-message {
+  margin: 80px 0 72px;
+  text-align: center;
+}
+
+.hero-message p {
+  font-family:
+    "Hiragino Mincho ProN",
+    "Yu Mincho",
+    "YuMincho",
+    "Noto Serif JP",
+    serif;
+
+  font-size: 60px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+
+  color: rgba(255, 255, 255, 0.85);
+
+  text-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.35);
+}
